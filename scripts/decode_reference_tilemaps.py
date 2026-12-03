@@ -283,12 +283,12 @@ def main() -> int:
     parser.add_argument(
         "--from-table",
         action="store_true",
-        help="reconstruct the en/es images by replaying translations/endless_duel.toml "
+        help="reconstruct the en/es images by replaying mods/preloaded/packages/gwed.localization/1.0.0/endless_duel.toml "
              "instead of applying the reference IPS files",
     )
     parser.add_argument(
         "--table",
-        default=str(root / "translations" / "endless_duel.toml"),
+        default=str(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"),
     )
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--allow-mismatch", action="store_true")

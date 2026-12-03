@@ -39,7 +39,7 @@ SCRIPT_CHECKS = (
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -55,7 +55,7 @@ def load_toml(path: Path) -> dict:
 
 
 def validate_patch_widths(root: Path) -> None:
-    table = load_toml(root / "translations" / "endless_duel.toml")
+    table = load_toml(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml")
     errors: list[str] = []
     for kind in PATCH_KINDS:
         for patch in table.get(kind, []):

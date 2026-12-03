@@ -14,7 +14,7 @@ IGNORED = set(" \t\r\n\u3002\u3001\uff0c\uff1a:.,'\"-MS5")
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 

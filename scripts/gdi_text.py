@@ -11,7 +11,7 @@ shells out to ``scripts/render_text_gdi.ps1`` and reads the PNGs back.
 
 BUILD-HOST DEPENDENCY.  This is a GENERATION-time dependency only: Windows, GDI
 and an installed Thai font (Leelawadee UI).  Everything it produces is baked
-into ``translations/endless_duel.toml`` as tile bytes, so the shipped artifact
+into ``mods/preloaded/packages/gwed.localization/1.0.0/endless_duel.toml`` as tile bytes, so the shipped artifact
 depends on none of it.
 
 BAND COMPRESSION.  A Thai line needs 17-20 raster rows at a fixed baseline for

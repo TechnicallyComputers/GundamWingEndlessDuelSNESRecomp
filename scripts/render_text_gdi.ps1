@@ -9,7 +9,7 @@
 # renderer shells out here.
 #
 # This runs at GENERATION time only.  Everything it produces is baked into
-# translations/endless_duel.toml as tile bytes, so the shipped artifact has no
+# mods/preloaded/packages/gwed.localization/1.0.0/endless_duel.toml as tile bytes, so the shipped artifact has no
 # dependency on Windows, on GDI, or on the font.
 #
 # Usage:

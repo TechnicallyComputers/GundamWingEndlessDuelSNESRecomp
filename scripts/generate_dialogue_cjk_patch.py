@@ -113,7 +113,7 @@ LATIN_FONT_TILES = 0x80
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -839,7 +839,7 @@ def main() -> int:
         "--source",
         default=str(root / "translations" / "endless_duel_dialogue_cjk.toml"))
     parser.add_argument(
-        "--table", default=str(root / "translations" / "endless_duel.toml"))
+        "--table", default=str(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"))
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--previews", action="store_true")

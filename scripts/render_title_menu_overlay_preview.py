@@ -46,7 +46,7 @@ DEFAULT_TITLE_GLYPHS = {
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 

@@ -12,8 +12,7 @@
  * two; every game that opts in *defines* them next to its own policy so the
  * engine-side and injector-side `extern` both resolve to one symbol. Nothing
  * in GWED defined them before this file existed. */
-bool g_ws_active;
-int g_ws_extra;
+/* The shared host owns g_ws_active and g_ws_extra. */
 
 extern Ppu *g_ppu;
 
@@ -517,8 +516,12 @@ static void GwedApplyHudPolicy(void)
 
 void GwedDisplay_PreparePpuFrame(void)
 {
-    if (!g_ppu || !s_render_pixels)
-        return;
+    if (!g_ppu) return;
+    if (g_ppu->renderBuffer) {
+        s_render_pixels = g_ppu->renderBuffer;
+        s_base_render_flags = g_ppu->renderFlags;
+    }
+    if (!s_render_pixels) return;
 
     if (!g_ws_active) {
         /* P16 by construction: with widescreen off this function issues the
@@ -607,7 +610,7 @@ void GwedDisplay_PreparePpuFrame(void)
         {
             size_t pitch = (size_t)s_frame_width * 4u;
             size_t margin = (size_t)g_ws_extra * 4u;
-            for (int y = 0; y < GWED_FRAME_HEIGHT; ++y) {
+            for (int y = 0; PpuPixelsRequested() && y < GWED_FRAME_HEIGHT; ++y) {
                 uint8_t *row = s_render_pixels + (size_t)y * pitch;
                 memset(row, 0, margin);
                 memset(row + pitch - margin, 0, margin);

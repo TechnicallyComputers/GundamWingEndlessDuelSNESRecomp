@@ -95,7 +95,7 @@ MAX_GLYPH_HEIGHT = 11  # 12px label pitch; taller art would collide
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -294,7 +294,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root = repo_root()
-    table_path = root / "translations" / "endless_duel.toml"
+    table_path = root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"
     section = generate_section(root)
 
     text = table_path.read_text(encoding="utf-8")

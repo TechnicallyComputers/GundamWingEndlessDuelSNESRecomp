@@ -31,7 +31,7 @@ GAP_LANGS = NATIVE_LATIN_LANGS + ("th",)
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -169,7 +169,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--table",
-        default=str(root / "translations" / "endless_duel.toml"),
+        default=str(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"),
         help="runtime localization table",
     )
     parser.add_argument(

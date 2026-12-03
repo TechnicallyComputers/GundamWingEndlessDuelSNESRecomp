@@ -19,7 +19,7 @@ STALE_LANGS = ("zh", "ko", "th")
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -148,7 +148,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--table",
-        default=str(repo_root() / "translations" / "endless_duel.toml"),
+        default=str(repo_root() / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"),
         help="runtime localization table to verify or update",
     )
     parser.add_argument("--write", action="store_true", help="rewrite generated language hex in the table")

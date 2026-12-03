@@ -507,6 +507,7 @@ void GameRunOneFrame(void)
 
 void GameDrawPpuFrame(void)
 {
+    GwedDisplay_PreparePpuFrame();
     int line;
 
     /* Swap the scanout latch in for the render (see s_scanout_oam): the
@@ -612,8 +613,8 @@ static bool s_execution_loaded;
 
 static const char *GameSnapshotIdentity(void)
 {
-#ifdef GWED_STATE_ID
-    return "gwed-v2-" GWED_STATE_ID;
+#ifdef SNESRECOMP_SNAPSHOT_ID
+    return SNESRECOMP_SNAPSHOT_ID;
 #else
     return "gwed-v2-unversioned";
 #endif

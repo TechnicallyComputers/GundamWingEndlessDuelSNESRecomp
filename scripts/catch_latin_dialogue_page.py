@@ -75,7 +75,7 @@ def main(argv: list[str]) -> int:
     # state (pre_quote) actually ends its round into the victory-quote box.
     par = len(argv) > 7 and argv[7] == "par"
 
-    rows = generated_rows(root / "translations" / "endless_duel.toml", lang)
+    rows = generated_rows(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml", lang)
     if not rows:
         raise SystemExit(f"{lang} has no generated dialogue rows")
     source = load(root / "translations" / "endless_duel_dialogue.toml")

@@ -55,7 +55,11 @@
 #define GWED_DIAG_KEEP_LOGS 5
 
 #ifndef GWED_BUILD_ID
+#ifdef SNESRECOMP_GAME_BUILD_ID
+#define GWED_BUILD_ID SNESRECOMP_GAME_BUILD_ID
+#else
 #define GWED_BUILD_ID "unknown"
+#endif
 #endif
 
 #define GWED_DIAG_PACKAGE "gwed.diagnostics"

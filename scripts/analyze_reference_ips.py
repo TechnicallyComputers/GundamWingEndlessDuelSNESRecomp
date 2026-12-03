@@ -51,7 +51,7 @@ class Span:
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -298,7 +298,7 @@ def main() -> int:
     en_image = apply_records(source, en_records, "en")
     es_image = apply_records(source, es_records, "es")
     spans = merge_spans(diff_spans(source, en_image, "en") + diff_spans(source, es_image, "es"), args.merge_gap)
-    native_ranges = load_native_ranges(root / "translations" / "endless_duel.toml")
+    native_ranges = load_native_ranges(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml")
 
     rows = []
     for span in spans:
