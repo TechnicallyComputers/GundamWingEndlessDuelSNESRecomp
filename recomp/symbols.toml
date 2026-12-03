@@ -2,8 +2,8 @@
 #
 # Each [[func]] names an address the analyzer should treat as a function.
 # Set emit = true to promote one into ahead-of-time codegen; leave it false
-# to keep it interpreted. tools/regen.sh syncs this into recomp/bank00.cfg
-# and recomp/funcs.h — do not hand-edit the generated blocks there.
+# to keep it interpreted. the engine tools/regen_project.py entry syncs this into recomp/bank00.cfg
+# and build/generated/funcs.h — do not hand-edit the generated blocks there.
 
 [[func]]
 name = "I_RESET"

@@ -24,6 +24,7 @@
  */
 
 #include "game_rtl.h"
+#include "gwed_display.h"
 #include "netplay/snes_state_digest.h"
 
 #include "gwed_ws_patch.h"   /* P8 sprite-bounds ROM patch: drop it per session */

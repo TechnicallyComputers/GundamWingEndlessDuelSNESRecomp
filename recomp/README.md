@@ -1,13 +1,13 @@
 # recomp/
 
-Analysis input for Gundam Wing Endless Duel. `tools/regen.sh` reads this directory and
-writes `src/gen/`.
+Analysis input for Gundam Wing Endless Duel. `python snesrecomp/tools/regen_project.py --project-root . --rom <original-ROM> --out-dir build/generated` reads this directory and
+writes `build/generated/`.
 
 | File | Owner | Notes |
 |---|---|---|
 | `bank00.cfg` | you, plus a generated block | Seed config for bank $00 |
 | `symbols.toml` | you | Progressive name map; the source of truth |
-| `funcs.h` | generated | Re-synced by `tools/regen.sh` — do not hand-edit |
+| `build/generated/funcs.h` | generated | Re-synced by `python snesrecomp/tools/regen_project.py --project-root . --rom <original-ROM> --out-dir build/generated` — do not hand-edit |
 
 The block between `>>> BEGIN symbols.toml` and `<<< END symbols.toml` in
 `bank00.cfg` is rewritten from `symbols.toml` on every regen. Edit

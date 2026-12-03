@@ -11,6 +11,7 @@
 #if defined(SNES_HAS_LOBBY_CLIENT)
 #include "netplay/snes_host_lobby.h"
 #include "netplay/snes_host_app.h"
+#include "netplay/snes_netplay_rb.h"
 #endif
 #include <stdio.h>
 #include <string.h>
@@ -22,6 +23,7 @@ static void GwedFillMatchCaps(void *ctx, const void *settings_v,
                               SnesLobbyMatchCaps *out)
 {
     int ws_extra;
+    GwedDisplay_ConfigureSelection();
     (void)ctx;
     /* `settings_v` is recomp-ui's RecompLauncherCSettings. MetalWarriors
      * reads settings->ignore_aspect out of it; this title cannot, because
@@ -227,7 +229,7 @@ static void gwed_describe_mod_mismatch(const char *mine, const char *want,
              "This queue runs different mod settings than yours");
 }
 
-static void GwedSimAffectingModSet(char *out, size_t cap)
+static void GwedSimAffectingModSet(char *out, size_t cap, int prescribed_widescreen)
 {
     char all[2048];
     const char *line = all;
@@ -242,7 +244,12 @@ static void GwedSimAffectingModSet(char *out, size_t cap)
         size_t len = nl ? (size_t)(nl - line) + 1 : strlen(line);
         /* Diagnostics is the one package deliberately skipped: it observes,
          * it does not participate. Everything else counts, known or not. */
-        if (strncmp(line, "gwed.diagnostics@", 17) != 0 &&
+        static const char wide_feature[]="gwed.enhancement.widescreen@1.0.0/widescreen";
+        size_t wide_length=sizeof(wide_feature)-1;
+        int wide_line=!strncmp(line,wide_feature,wide_length) &&
+            (line[wide_length]==' ' || line[wide_length]=='\n' || !line[wide_length]);
+        if (!(prescribed_widescreen && wide_line) &&
+            strncmp(line, "gwed.diagnostics@", 17) != 0 &&
             strncmp(line, "(none)", 6) != 0) {
             if (used + len < cap) {
                 memcpy(out + used, line, len);
@@ -359,7 +366,11 @@ static int GwedAutomatchModsEnabled(void *ctx, const char *ruleset_id,
      */
     snes_mod_runtime_set_cosmetic_allow_c(chosen.caps.mod_cosmetic_allow);
 
-    GwedSimAffectingModSet(mine, sizeof(mine));
+    int wide=chosen.caps.widescreen && chosen.caps.ws_extra>0;
+    if(wide != GwedDisplay_IsWidescreenSelected()) {
+        snprintf(why,why_cap,"This queue needs Widescreen %s",wide?"ON":"OFF");return 1;
+    }
+    GwedSimAffectingModSet(mine, sizeof(mine),wide);
     if (gwed_mod_set_equal(mine, chosen.caps.mod_set))
         return 0;
 
@@ -380,7 +391,7 @@ static uint32_t gwed_fnv1a(const char *s)
     return h;
 }
 
-static void gwed_publish_identity(void)
+static int gwed_publish_identity(void)
 {
     char content[2048];
     uint32_t build_fp, content_fp;
@@ -397,9 +408,9 @@ static void gwed_publish_identity(void)
         fprintf(stderr, "game: mod set is %d bytes, larger than the %zu-byte "
                 "buffer — identity not published\n",
                 need, sizeof(content));
-        return;
+        return 0;
     }
-    build_fp = gwed_fnv1a(SNESRECOMP_SOURCE_BUILD_ID);
+    build_fp = gwed_fnv1a(SNESRECOMP_COMPATIBILITY_DIGEST);
 #if defined(SNESRECOMP_NET_ROLLBACK)
     /* Captured before the xlate line is appended: check_set parses this as a
      * SELECTION, and the translation identity is an outcome, not something a
@@ -439,9 +450,13 @@ static void gwed_publish_identity(void)
          *
          * `content` stops being the modset text at this point; the pure
          * selection is copied out below, before this line is added. */
-        if ((size_t)need + strlen(xlate) + 8 < sizeof(content))
-            snprintf(content + need, sizeof(content) - (size_t)need,
-                     "xlate=%s\n", xlate);
+        int translated=snprintf(content + need, sizeof(content) - (size_t)need,
+                               "xlate=%s\n", xlate);
+        if(translated<0 || (size_t)translated>=sizeof(content)-(size_t)need)return 0;
+        size_t used=strlen(content);
+        int written=snprintf(content+used,sizeof(content)-used,
+            "gwed-view=extra:%d,sprite-patches:%u\n",g_ws_extra,(unsigned)GwedWsPatch_Armed());
+        if(written<0 || (size_t)written>=sizeof(content)-used)return 0;
         content_fp = gwed_fnv1a(content);
     }
 
@@ -454,11 +469,14 @@ static void gwed_publish_identity(void)
 #if defined(SNESRECOMP_NET_ROLLBACK)
     snes_netplay_rb_set_identity(build_fp, content_fp);
 #endif
+    return 1;
 }
 
 
 int GwedNetplayReady(char *reason,size_t capacity) {
-  (void)reason; (void)capacity; gwed_publish_identity(); return 1;
+  if(gwed_publish_identity())return 1;
+  snprintf(reason,capacity,"The mod identity is too large to compare safely. Turn off optional mods and try again.");
+  return 0;
 }
 const SnesHostLobbyOpts *GwedLobbyOptions(void) {
   static SnesHostLobbyOpts options;
@@ -478,6 +496,12 @@ int GwedPrepareNetplay(int from_lobby, char *reason, size_t capacity) {
 #else
   (void)from_lobby;
 #endif
+  /* A direct room or legacy lobby without geometry uses one fixed common
+   * view. Fit remains local offline; peers cannot derive simulation bounds
+   * from different monitors. Selection + effective bounds are fingerprinted
+   * before frame 0, so an Off/On mismatch is refused by admission. */
+  if(s_peer_margin<0)s_peer_margin=GwedDisplay_IsWidescreenSelected()?43:0;
+  GwedDisplay_SetNetplayWsExtra(s_peer_margin);
   return 1;
 }
 void GwedMachineReady(void) {

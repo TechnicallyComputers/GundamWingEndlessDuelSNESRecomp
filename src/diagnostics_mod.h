@@ -16,6 +16,9 @@
 
 struct SDL_Window;
 struct SDL_Renderer;
+struct SnesHostObservation;
+int GwedDiag_Active(void);
+void GwedHostObserve(const struct SnesHostObservation *observation);
 
 /*
  * Publish the video objects, once, after they exist. Emits the '# video' line:

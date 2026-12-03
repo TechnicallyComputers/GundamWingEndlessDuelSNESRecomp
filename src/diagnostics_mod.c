@@ -85,6 +85,7 @@ static const char *const kBucketLabel[kBucketCount] = {
 
 static FILE *s_log;
 static int   s_active;
+int GwedDiag_Active(void) { return s_active; }
 static int   s_every_frame;
 
 /* Present cost, published by the host (diagnostics_mod.h). Consumed by the

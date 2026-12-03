@@ -1,7 +1,7 @@
 format_version = 1
 id = "gwed.enhancement.widescreen"
 version = "1.0.0"
-name = "Gundam Wing Endless Duel Widescreen"
+name = "Widescreen"
 author = "mstan"
 description = "Render a 16:9 field with title-specific background, HUD and guarded in-memory sprite-bound policies. Netplay settles the sprite margin before the match. Screens without wider authored content remain pillarboxed; the original ROM file is unchanged."
 license = "MIT"
@@ -15,9 +15,32 @@ rom_sha256 = "dd94308d822636c6ddf73c5e2644c84f2eb8fb4d9201150fc5f37d44d6f423f1"
 [[feature]]
 id = "widescreen"
 name = "Widescreen"
-description = "Extend the view to 16:9. Off restores the authentic 4:3 frame."
+description = "Fit the view to your screen or choose an aspect ratio. Off restores 4:3; netplay uses the room geometry."
 group = "Display"
 default_enabled = true
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "Aspect ratio"
+type = "choice"
+default = "fit"
+
+[[option.choice]]
+value = "fit"
+label = "Fit to screen"
+
+[[option.choice]]
+value = "16_9"
+label = "16:9"
+
+[[option.choice]]
+value = "21_9"
+label = "21:9"
+
+[[option.choice]]
+value = "32_9"
+label = "32:9"
 
 [[plugin]]
 feature = "widescreen"

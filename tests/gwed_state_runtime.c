@@ -4,6 +4,16 @@
 #include "../src/main.c"
 #undef main
 #include "snapshot_guard.h"
+#include "common_rtl.h"
+#include "cpu_state.h"
+#include "snes/snes.h"
+#include "snes/ppu.h"
+#include "runner_input.h"
+#include <stdio.h>
+#include <stdlib.h>
+extern const RtlGameInfo kGameInfo;
+extern void GameSessionReset(void);
+void snesrecomp_fixture_initialize(const char *name);
 
 static void check(bool ok, const char *what) {
     if (!ok) { fprintf(stderr, "FAIL: %s\n", what); exit(1); }
@@ -13,7 +23,7 @@ static void check(bool ok, const char *what) {
 static uint32_t pixels[256 * 240];
 static void frame(unsigned input) {
     RtlRunFrame(input);
-    RtlDrawPpuFrame((uint8_t *)pixels, 256 * 4, kPpuRenderFlags_NewRenderer);
+    GameDrawPpuFrame();
 }
 static void replay(unsigned frames) {
     for (unsigned i = 0; i < frames; ++i)
@@ -28,11 +38,13 @@ int main(int argc, char **argv) {
     uint8_t *rom = malloc((size_t)size);
     check(rom && fread(rom, 1, (size_t)size, f) == (size_t)size, "ROM reads");
     fclose(f);
+    snesrecomp_fixture_initialize("Endless Duel state fixture");
     SDL_SetMainReady();
     check(snesrecomp_sdl_init(SDL_INIT_EVENTS), "SDL initializes without audio output");
     RtlRegisterGame(&kGameInfo);
     GameSessionReset();
     check(SnesInit(rom, (size_t)size) != NULL, "Endless Duel initializes");
+    GwedMachineReady();
     PpuBeginDrawing(g_ppu, (uint8_t *)pixels, 256 * 4, kPpuRenderFlags_NewRenderer);
     const size_t capacity = 2u << 20;
     uint8_t *start = malloc(capacity), *control = malloc(capacity), *restored = malloc(capacity);

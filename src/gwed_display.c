@@ -1,4 +1,5 @@
 #include "gwed_display.h"
+#include "gwed_ws_patch.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +20,8 @@ extern Ppu *g_ppu;
 #define GWED_FRAME_HEIGHT 224
 
 static bool s_widescreen_enabled;      /* what the Mods package asked for */
+static double s_widescreen_aspect;
+static int s_fit_width;
 static int s_frame_width = 256;        /* pinned for the whole session */
 static uint8_t *s_render_pixels;
 static size_t s_render_pixels_bytes;
@@ -293,7 +296,8 @@ static int s_net_ws_extra = -1;
 int GwedDisplay_ComputeFrameWidth(bool widescreen)
 {
     int width = widescreen
-        ? ClampEven(SnesDisplayAspect_ComputeWideFrameWidth(256)) : 256;
+        ? ClampEven(s_widescreen_aspect>0 ? (int64_t)(256*0.75*s_widescreen_aspect+1.999999) :
+            s_fit_width?s_fit_width:SnesDisplayAspect_ComputeWideFrameWidth(256)) : 256;
     /* Probe/CI determinism: pin the margin so measured widescreen geometry
      * never silently follows the window aspect. 0 forces authentic 4:3 even
      * with the package enabled, which is what the P16 gate runs on. */
@@ -648,4 +652,15 @@ int GwedDisplay_GetWindowBaseWidth(int frame_width, int window_height)
 {
     return SnesDisplayAspect_ComputeWindowWidth(frame_width, GWED_FRAME_HEIGHT,
                                                 window_height, s_aspect);
+}
+
+void GwedDisplay_SetWidescreenAspect(double aspect) {s_widescreen_aspect=aspect;}
+void GwedDisplay_UpdateWindow(int width,int height) {
+  if(width>0 && height>0)s_fit_width=ClampEven((int64_t)(256.0*0.75*width/height+1.999999));
+  int desired=GwedDisplay_ComputeFrameWidth(s_widescreen_enabled);
+  if(desired!=s_frame_width) {
+    GwedWsPatch_Disarm();
+    s_frame_width=desired;g_ws_extra=(desired-256)/2;g_ws_active=g_ws_extra!=0;
+    GwedDisplay_PreparePpuFrame();GwedWsPatch_Arm(g_ws_extra);
+  }
 }
