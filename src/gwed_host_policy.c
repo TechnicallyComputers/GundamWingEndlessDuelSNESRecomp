@@ -18,6 +18,9 @@
 #include <stdint.h>
 
 static int s_netplay, s_peer_margin = -1;
+/* One match rule for automatch, hosted rooms and direct sessions. Offline
+ * aspect choices remain local; an online wide field has 43-pixel margins. */
+static int GwedNetworkMargin(void) { return GwedDisplay_IsWidescreenSelected() ? 43 : 0; }
 #if defined(SNES_HAS_LOBBY_CLIENT)
 static void GwedFillMatchCaps(void *ctx, const void *settings_v,
                               SnesLobbyMatchCaps *out)
@@ -49,8 +52,7 @@ static void GwedFillMatchCaps(void *ctx, const void *settings_v,
      * launch with the package on, so the guest saw "ours 43, negotiated 0",
      * both peers kept native sprite bounds, and fighters vanished at the 4:3
      * edge of a wide frame (game_log: "[ws-patch] netplay caps disagree"). */
-    ws_extra = (GwedDisplay_ComputeFrameWidth(
-                    GwedDisplay_IsWidescreenSelected()) - 256) / 2;
+    ws_extra = GwedNetworkMargin();
     out->valid = 1;
     out->widescreen = ws_extra > 0;
     /* The HUD anchoring rides the same presentation policy as the margins;
@@ -320,8 +322,7 @@ static const char *GwedCosmeticAllowList(void)
         snprintf(entry, sizeof(entry), "%s@%s#%s", GWED_FLASHGUARD_PACKAGE,
                  GWED_FLASHGUARD_VERSION, digest);
     else
-        snprintf(entry, sizeof(entry), "%s@%s", GWED_FLASHGUARD_PACKAGE,
-                 GWED_FLASHGUARD_VERSION);
+        entry[0] = 0; /* Never grant a digest exemption we could not measure. */
     return entry;
 }
 
@@ -455,7 +456,7 @@ static int gwed_publish_identity(void)
         if(translated<0 || (size_t)translated>=sizeof(content)-(size_t)need)return 0;
         size_t used=strlen(content);
         int written=snprintf(content+used,sizeof(content)-used,
-            "gwed-view=extra:%d,sprite-patches:%u\n",g_ws_extra,(unsigned)GwedWsPatch_Armed());
+            "gwed-view=extra:%d,sprite-patches:%u\n",g_ws_extra,(unsigned)GwedWsPatch_IsArmed());
         if(written<0 || (size_t)written>=sizeof(content)-used)return 0;
         content_fp = gwed_fnv1a(content);
     }
@@ -480,15 +481,23 @@ int GwedNetplayReady(char *reason,size_t capacity) {
 }
 const SnesHostLobbyOpts *GwedLobbyOptions(void) {
   static SnesHostLobbyOpts options;
+  (void)snes_mod_runtime_network_local_option_c("gwed.enhancement.widescreen", "widescreen", "aspect");
   options = (SnesHostLobbyOpts){.rematch_set_ready=1, .max_players=2,
       .fill_match_caps=GwedFillMatchCaps, .mods_enabled=GwedAutomatchModsEnabled,
-      .cosmetic_allow=GwedCosmeticAllowList()};
+      .cosmetic_allow=GwedCosmeticAllowList(), .temporary_mod_choices=1};
   snes_mod_runtime_set_cosmetic_allow_c(options.cosmetic_allow);
+  char sim_set[2048];
+  GwedSimAffectingModSet(sim_set,sizeof(sim_set),GwedNetworkMargin()>0);
+  fprintf(stderr,"netplay: sim-affecting mod set for automatch:\n%s\n",sim_set);
+  fprintf(stderr,"netplay: cosmetic allowlist published when hosting: %s\n",
+          options.cosmetic_allow[0]?options.cosmetic_allow:"(none)");
   return &options;
 }
 #endif
 int GwedPrepareNetplay(int from_lobby, char *reason, size_t capacity) {
-  (void)reason; (void)capacity;
+  if(!snes_mod_runtime_begin_temporary_c()) {
+    snprintf(reason,capacity,"Unable to prepare the room's mod settings."); return 0;
+  }
   s_netplay = 1; s_peer_margin = -1;
 #if defined(SNES_HAS_LOBBY_CLIENT)
   const SnesLobbyMatchCaps *caps = from_lobby ? snes_lobby_match_caps() : NULL;
@@ -500,7 +509,10 @@ int GwedPrepareNetplay(int from_lobby, char *reason, size_t capacity) {
    * view. Fit remains local offline; peers cannot derive simulation bounds
    * from different monitors. Selection + effective bounds are fingerprinted
    * before frame 0, so an Off/On mismatch is refused by admission. */
-  if(s_peer_margin<0)s_peer_margin=GwedDisplay_IsWidescreenSelected()?43:0;
+  if(s_peer_margin<0)s_peer_margin=GwedNetworkMargin();
+  if(s_peer_margin!=0 && s_peer_margin!=43) {
+    snprintf(reason,capacity,"This room uses an unsupported widescreen setting.");return 0;
+  }
   GwedDisplay_SetNetplayWsExtra(s_peer_margin);
   return 1;
 }
@@ -510,4 +522,6 @@ void GwedMachineReady(void) {
   GwedWsPatch_SetNetplaySession(s_netplay,s_peer_margin);
   GwedWsPatch_Arm(g_ws_extra);
 }
-void GwedSessionEnded(void) { s_netplay=0; s_peer_margin=-1; }
+void GwedSessionEnded(void) {
+  s_netplay=0; s_peer_margin=-1; snes_mod_runtime_end_temporary_c();
+}

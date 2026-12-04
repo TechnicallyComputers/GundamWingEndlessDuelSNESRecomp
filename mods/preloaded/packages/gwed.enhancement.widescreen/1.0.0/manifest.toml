@@ -3,7 +3,7 @@ id = "gwed.enhancement.widescreen"
 version = "1.0.0"
 name = "Widescreen"
 author = "mstan"
-description = "Render a 16:9 field with title-specific background, HUD and guarded in-memory sprite-bound policies. Netplay settles the sprite margin before the match. Screens without wider authored content remain pillarboxed; the original ROM file is unchanged."
+description = "Widen the field with title-specific background, HUD and guarded in-memory sprite-bound policies. Netplay settles one fixed margin before the match. Screens without wider authored content remain pillarboxed; the original ROM file is unchanged."
 license = "MIT"
 resolver = "declarative"
 save_compatibility = "shared"
@@ -17,7 +17,7 @@ id = "widescreen"
 name = "Widescreen"
 description = "Fit the view to your screen or choose an aspect ratio. Off restores 4:3; netplay uses the room geometry."
 group = "Display"
-default_enabled = true
+default_enabled = false
 
 [[option]]
 feature = "widescreen"
@@ -37,10 +37,6 @@ label = "16:9"
 [[option.choice]]
 value = "21_9"
 label = "21:9"
-
-[[option.choice]]
-value = "32_9"
-label = "32:9"
 
 [[plugin]]
 feature = "widescreen"

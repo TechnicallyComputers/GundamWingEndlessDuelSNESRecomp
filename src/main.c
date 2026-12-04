@@ -62,6 +62,8 @@ static void stop(void) {
 int main(int argc,char **argv) {
   ConfigSetBindings(bindings,sizeof(bindings)/sizeof(bindings[0]));
   const SnesDesktopHostGame game={
+    .default_config_ini="[Graphics]\nWindowScale = 3\n[Video]\nVsync = 0\nFrameBlend = 1\n",
+    .lobby_rom_fingerprint=1,
     .display_name="Gundam Wing Endless Duel", .window_title="Gundam Wing Endless Duel",
     .launcher_title="Gundam Wing Endless Duel", .region="Japan",
     .rom_file=SNESRECOMP_ROM_FILE, .expected_sha256_hex=SNESRECOMP_ROM_EXPECTED_SHA256,
