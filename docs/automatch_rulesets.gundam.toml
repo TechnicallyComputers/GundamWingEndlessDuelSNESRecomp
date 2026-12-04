@@ -19,7 +19,7 @@ rollback = true
 input_delay = 2
 force_turn = false
 force_input_relay = false
-mod_cosmetic_allow = "gwed.accessibility.flashguard@1.0.0#0000000000000000000000000000000000000000000000000000000000000000"
+mod_cosmetic_allow = "gwed.accessibility.flashguard@1.0.0#a48b45886662ff3b869277b593d7415250105c4b4b0e2a69ca5506e5bab4dfb7"
 
 [[ruleset]]
 id = "widescreen"
@@ -36,4 +36,4 @@ rollback = true
 input_delay = 2
 force_turn = false
 force_input_relay = false
-mod_cosmetic_allow = "gwed.accessibility.flashguard@1.0.0#0000000000000000000000000000000000000000000000000000000000000000"
+mod_cosmetic_allow = "gwed.accessibility.flashguard@1.0.0#a48b45886662ff3b869277b593d7415250105c4b4b0e2a69ca5506e5bab4dfb7"
