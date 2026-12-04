@@ -481,7 +481,6 @@ int GwedNetplayReady(char *reason,size_t capacity) {
 }
 const SnesHostLobbyOpts *GwedLobbyOptions(void) {
   static SnesHostLobbyOpts options;
-  (void)snes_mod_runtime_network_local_option_c("gwed.enhancement.widescreen", "widescreen", "aspect");
   options = (SnesHostLobbyOpts){.rematch_set_ready=1, .max_players=2,
       .fill_match_caps=GwedFillMatchCaps, .mods_enabled=GwedAutomatchModsEnabled,
       .cosmetic_allow=GwedCosmeticAllowList(), .temporary_mod_choices=1};
@@ -494,6 +493,10 @@ const SnesHostLobbyOpts *GwedLobbyOptions(void) {
   return &options;
 }
 #endif
+/* Every session, launcher or not: the aspect choice stays local. */
+void GwedModsInitialized(void) {
+  (void)snes_mod_runtime_network_local_option_c("gwed.enhancement.widescreen", "widescreen", "aspect");
+}
 int GwedPrepareNetplay(int from_lobby, char *reason, size_t capacity) {
   if(!snes_mod_runtime_begin_temporary_c()) {
     snprintf(reason,capacity,"Unable to prepare the room's mod settings."); return 0;

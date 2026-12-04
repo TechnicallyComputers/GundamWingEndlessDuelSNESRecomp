@@ -17,6 +17,7 @@ int GwedPrepareNetplay(int, char *, size_t);
 int GwedNetplayReady(char *, size_t);
 void GwedMachineReady(void);
 void GwedSessionEnded(void);
+void GwedModsInitialized(void);
 static bool s_integer_scale;
 static RecompFlashGuard *s_guard;
 static bool s_guard_failed;
@@ -62,7 +63,8 @@ static void stop(void) {
 int main(int argc,char **argv) {
   ConfigSetBindings(bindings,sizeof(bindings)/sizeof(bindings[0]));
   const SnesDesktopHostGame game={
-    .default_config_ini="[Graphics]\nWindowScale = 3\n[Video]\nVsync = 0\nFrameBlend = 1\n",
+    .default_config_ini="[Graphics]\nWindowScale = 3\nFrameBlend = 1\nVSync = 0\n",
+    .mods_initialized=GwedModsInitialized,
     .lobby_rom_fingerprint=1,
     .display_name="Gundam Wing Endless Duel", .window_title="Gundam Wing Endless Duel",
     .launcher_title="Gundam Wing Endless Duel", .region="Japan",
