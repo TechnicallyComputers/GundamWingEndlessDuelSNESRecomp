@@ -22,7 +22,7 @@ CJK_PATCH_LANGS = ("zh", "ko")
 
 def repo_root() -> Path:
     cwd = Path.cwd()
-    if (cwd / "translations" / "endless_duel.toml").is_file():
+    if (cwd / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml").is_file():
         return cwd
     return Path(__file__.replace("\\", "/")).resolve().parents[1]
 
@@ -236,7 +236,7 @@ def main() -> int:
     parser.add_argument("--crawl", default=str(root / "translations" / "endless_duel_crawl.toml"))
     parser.add_argument("--candidates", default=str(root / "translations" / "endless_duel_cjk_candidates.toml"))
     parser.add_argument("--glyphs", default=str(root / "translations" / "endless_duel_cjk_glyphs.toml"))
-    parser.add_argument("--table", default=str(root / "translations" / "endless_duel.toml"))
+    parser.add_argument("--table", default=str(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"))
     args = parser.parse_args()
 
     crawl = load_toml(Path(args.crawl))

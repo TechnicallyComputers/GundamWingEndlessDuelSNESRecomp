@@ -430,7 +430,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--table",
-        default=str(root / "translations" / "endless_duel.toml"),
+        default=str(root / "mods" / "preloaded" / "packages" / "gwed.localization" / "1.0.0" / "endless_duel.toml"),
     )
     parser.add_argument(
         "--targets",

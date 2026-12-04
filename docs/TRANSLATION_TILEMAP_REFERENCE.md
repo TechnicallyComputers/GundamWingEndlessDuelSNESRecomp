@@ -11,7 +11,7 @@ the user's ROM file.
 
 ## Runtime Patch Model
 
-`translations/endless_duel.toml` is the shipped patch table. Each patch carries
+`mods/preloaded/packages/gwed.localization/1.0.0/endless_duel.toml` is the shipped patch table. Each patch carries
 a verification source and one or more language payloads:
 
 ```toml

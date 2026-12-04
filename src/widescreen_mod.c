@@ -1,5 +1,5 @@
 /*
- * Mods-package activation for the opt-in 16:9 presentation.
+ * Mods-package activation for default-on adaptive widescreen.
  *
  * The renderer work lives in src/gwed_display.c and the engine PPU; this file
  * carries only the player-facing switch, so the Mods page is the single place
@@ -13,6 +13,9 @@
 #include "gwed_display.h"
 #include "gwed_ws_patch.h"
 #include "mod_runtime.h"
+#include "recomp_launcher.h"
+#include <string.h>
+#include <stdio.h>
 
 #define GWED_WIDESCREEN_PACKAGE "gwed.enhancement.widescreen"
 #define GWED_WIDESCREEN_FEATURE "widescreen"
@@ -39,6 +42,7 @@ static void gwed_widescreen_reset(void)
 
 static void gwed_widescreen_activate(void)
 {
+    GwedDisplay_ConfigureSelection();
     GwedDisplay_SetWidescreenEnabled(true);
 }
 
@@ -57,4 +61,15 @@ SNES_MOD_CONSTRUCTOR(gwed_widescreen_register)
     snes_mod_register_reset_callback(gwed_widescreen_reset);
     snes_mod_register_activation_plugin(GWED_WIDESCREEN_PLUGIN,
                                         gwed_widescreen_activate);
+}
+
+void GwedDisplay_ConfigureSelection(void) {
+  const RecompLauncherCModProvider *p=snes_mod_runtime_launcher_provider_c();
+  double aspect=0;
+  if(p && p->feature_option_get)for(int i=0;i<16;++i) {
+    RecompLauncherCModOption o={0};
+    if(!p->feature_option_get(p->ctx,GWED_WIDESCREEN_PACKAGE,GWED_WIDESCREEN_FEATURE,i,&o))break;
+    if(!strcmp(o.id,"aspect")) {int n=0,d=0;if(sscanf(o.value,"%d_%d",&n,&d)==2 && n>0 && d>0)aspect=(double)n/d;}
+  }
+  GwedDisplay_SetWidescreenAspect(aspect);
 }

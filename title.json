@@ -1,0 +1,11 @@
+{
+  "executable": "GundamWingEndlessDuelSNESRecomp",
+  "name": "Gundam Wing Endless Duel",
+  "players": 2,
+  "identity": "rom_identity.txt",
+  "mods": "mods/preloaded",
+  "widescreen": true,
+  "netplay": true,
+  "cfg_dir": "recomp",
+  "cover": "launcher_assets/img/boxart.tga"
+}

@@ -55,7 +55,11 @@
 #define GWED_DIAG_KEEP_LOGS 5
 
 #ifndef GWED_BUILD_ID
+#ifdef SNESRECOMP_GAME_BUILD_ID
+#define GWED_BUILD_ID SNESRECOMP_GAME_BUILD_ID
+#else
 #define GWED_BUILD_ID "unknown"
+#endif
 #endif
 
 #define GWED_DIAG_PACKAGE "gwed.diagnostics"
@@ -81,6 +85,7 @@ static const char *const kBucketLabel[kBucketCount] = {
 
 static FILE *s_log;
 static int   s_active;
+int GwedDiag_Active(void) { return s_active; }
 static int   s_every_frame;
 
 /* Present cost, published by the host (diagnostics_mod.h). Consumed by the

@@ -1,4 +1,5 @@
 #include "gwed_display.h"
+#include "gwed_ws_patch.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,14 +13,15 @@
  * two; every game that opts in *defines* them next to its own policy so the
  * engine-side and injector-side `extern` both resolve to one symbol. Nothing
  * in GWED defined them before this file existed. */
-bool g_ws_active;
-int g_ws_extra;
+/* The shared host owns g_ws_active and g_ws_extra. */
 
 extern Ppu *g_ppu;
 
 #define GWED_FRAME_HEIGHT 224
 
 static bool s_widescreen_enabled;      /* what the Mods package asked for */
+static double s_widescreen_aspect;
+static int s_fit_width;
 static int s_frame_width = 256;        /* pinned for the whole session */
 static uint8_t *s_render_pixels;
 static size_t s_render_pixels_bytes;
@@ -294,7 +296,8 @@ static int s_net_ws_extra = -1;
 int GwedDisplay_ComputeFrameWidth(bool widescreen)
 {
     int width = widescreen
-        ? ClampEven(SnesDisplayAspect_ComputeWideFrameWidth(256)) : 256;
+        ? ClampEven(s_widescreen_aspect>0 ? (int64_t)(256*0.75*s_widescreen_aspect+1.999999) :
+            s_fit_width?s_fit_width:SnesDisplayAspect_ComputeWideFrameWidth(256)) : 256;
     /* Probe/CI determinism: pin the margin so measured widescreen geometry
      * never silently follows the window aspect. 0 forces authentic 4:3 even
      * with the package enabled, which is what the P16 gate runs on. */
@@ -517,8 +520,12 @@ static void GwedApplyHudPolicy(void)
 
 void GwedDisplay_PreparePpuFrame(void)
 {
-    if (!g_ppu || !s_render_pixels)
-        return;
+    if (!g_ppu) return;
+    if (g_ppu->renderBuffer) {
+        s_render_pixels = g_ppu->renderBuffer;
+        s_base_render_flags = g_ppu->renderFlags;
+    }
+    if (!s_render_pixels) return;
 
     if (!g_ws_active) {
         /* P16 by construction: with widescreen off this function issues the
@@ -607,7 +614,7 @@ void GwedDisplay_PreparePpuFrame(void)
         {
             size_t pitch = (size_t)s_frame_width * 4u;
             size_t margin = (size_t)g_ws_extra * 4u;
-            for (int y = 0; y < GWED_FRAME_HEIGHT; ++y) {
+            for (int y = 0; PpuPixelsRequested() && y < GWED_FRAME_HEIGHT; ++y) {
                 uint8_t *row = s_render_pixels + (size_t)y * pitch;
                 memset(row, 0, margin);
                 memset(row + pitch - margin, 0, margin);
@@ -645,4 +652,15 @@ int GwedDisplay_GetWindowBaseWidth(int frame_width, int window_height)
 {
     return SnesDisplayAspect_ComputeWindowWidth(frame_width, GWED_FRAME_HEIGHT,
                                                 window_height, s_aspect);
+}
+
+void GwedDisplay_SetWidescreenAspect(double aspect) {s_widescreen_aspect=aspect;}
+void GwedDisplay_UpdateWindow(int width,int height) {
+  if(width>0 && height>0)s_fit_width=ClampEven((int64_t)(256.0*0.75*width/height+1.999999));
+  int desired=GwedDisplay_ComputeFrameWidth(s_widescreen_enabled);
+  if(desired!=s_frame_width) {
+    GwedWsPatch_Disarm();
+    s_frame_width=desired;g_ws_extra=(desired-256)/2;g_ws_active=g_ws_extra!=0;
+    GwedDisplay_PreparePpuFrame();GwedWsPatch_Arm(g_ws_extra);
+  }
 }

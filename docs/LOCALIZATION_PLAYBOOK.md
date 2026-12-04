@@ -56,7 +56,7 @@ screen the game doesn't draw them on.
 ## 2. The runtime patch engine
 
 `snesrecomp/runner/src/snes_text_xlate.cpp`, loaded from a per-game
-TOML table (here `translations/endless_duel.toml`). The game-side glue
+TOML table (here `mods/preloaded/packages/gwed.localization/1.0.0/endless_duel.toml`). The game-side glue
 (`src/translation_mod.c`) resolves the table path, reads the selected
 language from the mod runtime, and calls `snes_text_xlate_init_c` +
 per-frame `snes_text_xlate_on_frame_c`. That is the entire game-side

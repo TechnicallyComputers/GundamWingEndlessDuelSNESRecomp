@@ -59,10 +59,6 @@ function Start-Game([string]$ExePath, [string]$WorkDir, [string]$Rom, [int]$Port
     $psi.Environment["SDL_VIDEODRIVER"] = "dummy"
     $psi.Environment["SDL_AUDIODRIVER"] = "dummy"
     $psi.Environment["SNESRECOMP_DEBUG_PORT"] = [string]$Port
-    if ($FastForwardFrames -gt 1) {
-        $psi.Environment["SNESRECOMP_TURBO"] = "1"
-        $psi.Environment["SNESRECOMP_TURBO_FRAMES"] = [string]$FastForwardFrames
-    }
     return [System.Diagnostics.Process]::Start($psi)
 }
 
@@ -173,14 +169,12 @@ if (-not $RomPath) {
 if (-not $CaptureSeconds -or $CaptureSeconds.Count -eq 0) {
     throw "Pass at least one capture second."
 }
-if ($TurboFrames -lt 1) {
-    throw "TurboFrames must be at least 1."
+if ($Turbo) {
+    throw "This capture uses normal engine pacing. Run without -Turbo; fixed turbo frame batches belonged to the removed host."
 }
 
 $waitScale = 1.0
-if ($Turbo) {
-    $waitScale = [double]$TurboFrames
-}
+
 
 $buildPath = Resolve-RepoPath $BuildDir
 $exePath = Join-Path $buildPath "GundamWingEndlessDuelSNESRecomp.exe"

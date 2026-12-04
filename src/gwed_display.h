@@ -53,6 +53,9 @@ typedef enum GwedWsScreen {
 
 /* ── Activation (called by the Mods plugin, never by config-file code) ───── */
 void GwedDisplay_SetWidescreenEnabled(bool enabled);
+void GwedDisplay_SetWidescreenAspect(double aspect);
+void GwedDisplay_ConfigureSelection(void);
+void GwedDisplay_UpdateWindow(int width,int height);
 /* Pin the session margin to a value negotiated over the lobby, in place of
  * the one this window's aspect would give. -1 clears. See the definition:
  * it is what lets two peers on different monitors run the same geometry. */
