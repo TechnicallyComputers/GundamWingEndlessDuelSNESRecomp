@@ -28,3 +28,7 @@ Localization tables are kept once, inside
 in a shipped or transferred mod. Maintainer generation tools remain in
 `scripts/`. See [the translation guide](docs/LOCALIZATION_PLAYBOOK.md) and
 [the shared build documentation](snesrecomp/docs/TITLE_BUILD.md).
+
+English translation reference data is credited to Aeon Genesis; Spanish
+translation reference data is credited to Max1323. These credits accompany
+the runtime localization tables and the packaged documentation.

@@ -25,7 +25,6 @@ static const SnesConfigBinding bindings[] = {
   {"Video","Aspect",SNES_CONFIG_U8,&g_config.display_aspect},
   {"Video","IgnoreAspect",SNES_CONFIG_BOOL,&g_config.ignore_aspect_ratio},
   {"Video","IntegerScale",SNES_CONFIG_BOOL,&s_integer_scale},
-  {"Video","LinearFilter",SNES_CONFIG_BOOL,&g_config.linear_filtering},
   {"Video","Fullscreen",SNES_CONFIG_U8,&g_config.fullscreen},
 };
 static void prepare(int dw,int dh,int *width,int *height) {
