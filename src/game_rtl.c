@@ -600,6 +600,9 @@ void GameDrawPpuFrame(void)
         dma_doHdma(g_snes->dma);
     }
 
+    /* Restore the live register/port state after replaying the scanout field. */
+    ppu_rasterRenderEnd(g_ppu);
+
     if (latched) {
         memcpy(g_ppu->oam, live_oam, sizeof(live_oam));
         memcpy(g_ppu->highOam, live_high_oam, sizeof(live_high_oam));

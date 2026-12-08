@@ -17,7 +17,7 @@ id = "widescreen"
 name = "Widescreen"
 description = "Fit the view to your screen or choose an aspect ratio. Off restores 4:3; netplay uses the room geometry."
 group = "Display"
-default_enabled = false
+default_enabled = true
 
 [[option]]
 feature = "widescreen"
